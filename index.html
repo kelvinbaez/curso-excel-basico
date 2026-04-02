@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso Excel Basico — Plataforma de Aprendizaje</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RESET & VARIABLES
+           ============================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #1B3A5F;
+            --navy-deep: #0f2440;
+            --navy-light: #2a5a8f;
+            --gold: #C8992A;
+            --gold-light: #e0b84a;
+            --gold-soft: rgba(200, 153, 42, 0.12);
+            --blue: #2E6FAD;
+            --blue-light: #4a8fd0;
+            --bg: #F2F4F8;
+            --bg-white: #ffffff;
+            --bg-sidebar: #0f2440;
+            --bg-card: #ffffff;
+            --bg-example: #f0f6ff;
+            --bg-tip: #fef9ed;
+            --bg-formula: #f5f0ff;
+            --bg-quiz: #f0faf0;
+            --border: #e2e6ee;
+            --border-light: #edf0f5;
+            --text: #1a2a3a;
+            --text-secondary: #5a6a7a;
+            --text-muted: #8a9aaa;
+            --green: #2a9d5c;
+            --green-bg: #e8f5e9;
+            --red: #d44040;
+            --red-bg: #fde8e8;
+            --sidebar-w: 300px;
+            --header-h: 64px;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --font: 'Source Sans 3', -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+            --shadow: 0 1px 3px rgba(15, 36, 64, 0.06), 0 4px 12px rgba(15, 36, 64, 0.04);
+            --shadow-lg: 0 4px 16px rgba(15, 36, 64, 0.08), 0 8px 32px rgba(15, 36, 64, 0.04);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.65;
+        }
+
+        /* ============================================
+           GRID PATTERN BACKGROUND
+           ============================================ */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(27, 58, 95, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(27, 58, 95, 0.03) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============================================
+           LAYOUT
+           ============================================ */
+        .app {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============================================
+           SIDEBAR
+           ============================================ */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--bg-sidebar);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-header {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-brand {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #fff;
+        }
+
+        .sidebar-title span {
+            color: var(--gold-light);
+        }
+
+        /* Progress bar in sidebar */
+        .sidebar-progress {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .progress-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            border-radius: 3px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 8px;
+        }
+
+        .progress-text strong {
+            color: var(--gold-light);
+        }
+
+        /* Module list */
+        .sidebar-modules {
+            flex: 1;
+            padding: 12px 0;
+        }
+
+        .module-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .module-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .module-item.active {
+            background: rgba(200, 153, 42, 0.12);
+            border-left-color: var(--gold);
+        }
+
+        .module-item.completed .module-number {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .module-item.completed .module-number::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 6px;
+            border-left: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(-45deg);
+            top: 8px;
+            left: 7px;
+        }
+
+        .module-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .module-item.active .module-number {
+            background: var(--gold);
+            color: var(--navy-deep);
+        }
+
+        .module-item.completed .module-number span { opacity: 0; }
+
+        .module-name {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.3;
+        }
+
+        .module-item.active .module-name { color: #fff; font-weight: 600; }
+        .module-item.completed .module-name { color: rgba(255,255,255,0.5); }
+
+        /* ============================================
+           MAIN CONTENT
+           ============================================ */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        /* Top header */
+        .top-bar {
+            height: var(--header-h);
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            background: rgba(255,255,255,0.92);
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            color: var(--text);
+        }
+
+        .menu-btn:hover { background: var(--bg); }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reset-btn {
+            font-family: var(--font);
+            font-size: 12px;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-white);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* ============================================
+           CONTENT AREA
+           ============================================ */
+        .content {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 40px 40px 80px;
+        }
+
+        /* Module header */
+        .module-header {
+            margin-bottom: 40px;
+            animation: fadeUp 0.5s ease-out;
+        }
+
+        .module-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            background: var(--gold-soft);
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+
+        .module-main-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--navy);
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .module-desc {
+            font-size: 17px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Content sections */
+        .lesson-section {
+            margin-bottom: 32px;
+            animation: fadeUp 0.5s ease-out;
+            animation-fill-mode: backwards;
+        }
+
+        .lesson-section:nth-child(2) { animation-delay: 0.05s; }
+        .lesson-section:nth-child(3) { animation-delay: 0.1s; }
+        .lesson-section:nth-child(4) { animation-delay: 0.15s; }
+        .lesson-section:nth-child(5) { animation-delay: 0.2s; }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--gold-soft);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title .icon {
+            width: 28px;
+            height: 28px;
+            background: var(--navy);
+            color: #fff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .lesson-text {
+            font-size: 15.5px;
+            line-height: 1.75;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .lesson-text strong {
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        /* Bullet lists */
+        .lesson-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 16px;
+        }
+
+        .lesson-list li {
+            position: relative;
+            padding: 6px 0 6px 24px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .lesson-list li::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 14px;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: var(--gold);
+            transform: rotate(45deg);
+        }
+
+        .lesson-list li strong {
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        /* Example blocks */
+        .example-block {
+            background: var(--bg-example);
+            border-left: 4px solid var(--blue);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding: 16px 20px;
+            margin: 16px 0;
+            font-family: var(--mono);
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--navy);
+        }
+
+        .example-block .label {
+            font-family: var(--font);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
+
+        /* Formula blocks */
+        .formula-block {
+            background: var(--bg-formula);
+            border: 1px solid #e4ddf5;
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin: 16px 0;
+            font-family: var(--mono);
+            font-size: 15px;
+            font-weight: 500;
+            color: #5b3dc4;
+            text-align: center;
+        }
+
+        .formula-block small {
+            display: block;
+            font-family: var(--font);
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        /* Tip blocks */
+        .tip-block {
+            background: var(--bg-tip);
+            border: 1px solid #f0e4c8;
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: #7a6520;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .tip-block .tip-icon {
+            width: 22px;
+            height: 22px;
+            background: var(--gold);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Warning blocks */
+        .warning-block {
+            background: #fff5f5;
+            border: 1px solid #fcd4d4;
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: #9a3030;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .warning-block .warn-icon {
+            width: 22px;
+            height: 22px;
+            background: var(--red);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Keyboard shortcuts */
+        kbd {
+            display: inline-block;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-bottom: 2px solid #ccc;
+            border-radius: 4px;
+            padding: 1px 7px;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--navy);
+            white-space: nowrap;
+        }
+
+        /* Shortcut grid */
+        .shortcut-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+        }
+
+        .shortcut-item kbd {
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .shortcut-item span {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Data tables */
+        .data-table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .data-table th {
+            background: var(--navy);
+            color: #fff;
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .data-table tr:nth-child(even) td {
+            background: var(--bg);
+        }
+
+        .data-table tr:last-child td { border-bottom: none; }
+
+        /* ============================================
+           QUIZ SECTION
+           ============================================ */
+        .quiz-section {
+            background: var(--bg-quiz);
+            border: 2px solid #c8e6c9;
+            border-radius: var(--radius);
+            padding: 28px;
+            margin: 40px 0 24px;
+        }
+
+        .quiz-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 6px;
+        }
+
+        .quiz-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .quiz-question {
+            margin-bottom: 20px;
+        }
+
+        .quiz-question p {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1px solid #d4e8d4;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            background: rgba(255,255,255,0.7);
+        }
+
+        .quiz-option:hover { border-color: var(--green); background: #fff; }
+
+        .quiz-option.selected {
+            border-color: var(--blue);
+            background: rgba(46, 111, 173, 0.08);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--green);
+            background: var(--green-bg);
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--red);
+            background: var(--red-bg);
+            color: var(--red);
+            opacity: 0.7;
+        }
+
+        .quiz-radio {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #bbb;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .quiz-option.selected .quiz-radio {
+            border-color: var(--blue);
+        }
+
+        .quiz-option.selected .quiz-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--blue);
+            border-radius: 50%;
+        }
+
+        .quiz-option.correct .quiz-radio {
+            border-color: var(--green);
+            background: var(--green);
+        }
+
+        .quiz-option.correct .quiz-radio::after {
+            content: '';
+            width: 8px;
+            height: 5px;
+            border-left: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(-45deg);
+            border-radius: 0;
+            background: transparent;
+            margin-top: -2px;
+        }
+
+        .quiz-check-btn {
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 28px;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .quiz-check-btn:hover { background: #238b4f; }
+        .quiz-check-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .quiz-result {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .quiz-result.pass {
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid #a5d6a7;
+            display: block;
+        }
+
+        .quiz-result.fail {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid #f5c6c6;
+            display: block;
+        }
+
+        /* ============================================
+           BOTTOM ACTIONS
+           ============================================ */
+        .module-actions {
+            margin-top: 36px;
+            padding-top: 28px;
+            border-top: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font);
+            font-size: 14.5px;
+            font-weight: 600;
+            padding: 12px 28px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--navy-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #fff;
+        }
+
+        .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--navy);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-outline:hover { border-color: var(--navy); background: var(--bg); }
+
+        .btn-complete {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .btn-complete:hover { background: #238b4f; transform: translateY(-1px); }
+
+        .btn-complete.done {
+            background: var(--bg);
+            color: var(--green);
+            border: 1.5px solid var(--green);
+            cursor: default;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* ============================================
+           WELCOME SCREEN
+           ============================================ */
+        .welcome {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gold-soft);
+            border-radius: 20px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .welcome-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: var(--gold);
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            color: var(--navy);
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto 32px;
+            line-height: 1.7;
+        }
+
+        .welcome-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            max-width: 680px;
+            margin: 0 auto 40px;
+        }
+
+        .welcome-step {
+            text-align: center;
+            padding: 20px 12px;
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+        }
+
+        .welcome-step .step-num {
+            width: 32px;
+            height: 32px;
+            background: var(--navy);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0 auto 10px;
+        }
+
+        .welcome-step .step-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .btn-start {
+            font-family: var(--font);
+            font-size: 16px;
+            font-weight: 700;
+            padding: 14px 40px;
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-start:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(200, 153, 42, 0.3);
+        }
+
+        /* ============================================
+           MOBILE OVERLAY
+           ============================================ */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 99;
+        }
+
+        .sidebar-overlay.active { display: block; }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           EXPANDABLE SECTIONS
+           ============================================ */
+        .expandable {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin: 12px 0;
+            overflow: hidden;
+            background: var(--bg-white);
+        }
+
+        .expandable-header {
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--navy);
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .expandable-header:hover { background: var(--bg); }
+
+        .expandable-arrow {
+            transition: transform 0.25s;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .expandable.open .expandable-arrow { transform: rotate(180deg); }
+
+        .expandable-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .expandable.open .expandable-body { max-height: 800px; }
+
+        .expandable-content {
+            padding: 0 16px 16px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-btn { display: flex; }
+            .content { padding: 24px 20px 60px; }
+            .module-main-title { font-size: 24px; }
+            .welcome-steps { grid-template-columns: 1fr 1fr; }
+            .shortcut-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">Moon Palace Academy</div>
+            <div class="sidebar-title">Curso de <span>Excel</span></div>
+        </div>
+
+        <div class="sidebar-progress">
+            <div class="progress-label">Tu progreso</div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text"><strong id="progressCount">0</strong> de 8 modulos completados</div>
+        </div>
+
+        <nav class="sidebar-modules" id="moduleNav">
+            <div class="module-item" data-module="welcome" onclick="navigateTo('welcome')">
+                <div class="module-number" style="background:var(--gold);color:#fff">
+                    <span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </span>
+                </div>
+                <span class="module-name">Inicio</span>
+            </div>
+            <div class="module-item" data-module="1" onclick="navigateTo(1)">
+                <div class="module-number"><span>1</span></div>
+                <span class="module-name">Conociendo Excel</span>
+            </div>
+            <div class="module-item" data-module="2" onclick="navigateTo(2)">
+                <div class="module-number"><span>2</span></div>
+                <span class="module-name">Formato de celdas</span>
+            </div>
+            <div class="module-item" data-module="3" onclick="navigateTo(3)">
+                <div class="module-number"><span>3</span></div>
+                <span class="module-name">Formulas basicas</span>
+            </div>
+            <div class="module-item" data-module="4" onclick="navigateTo(4)">
+                <div class="module-number"><span>4</span></div>
+                <span class="module-name">Ordenar datos</span>
+            </div>
+            <div class="module-item" data-module="5" onclick="navigateTo(5)">
+                <div class="module-number"><span>5</span></div>
+                <span class="module-name">Filtrar datos</span>
+            </div>
+            <div class="module-item" data-module="6" onclick="navigateTo(6)">
+                <div class="module-number"><span>6</span></div>
+                <span class="module-name">Graficos</span>
+            </div>
+            <div class="module-item" data-module="7" onclick="navigateTo(7)">
+                <div class="module-number"><span>7</span></div>
+                <span class="module-name">BUSCARV</span>
+            </div>
+            <div class="module-item" data-module="8" onclick="navigateTo(8)">
+                <div class="module-number"><span>8</span></div>
+                <span class="module-name">Productividad</span>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- MAIN -->
+    <div class="main">
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="menu-btn" onclick="toggleSidebar()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+                <div class="breadcrumb" id="breadcrumb">Curso Excel Basico</div>
+            </div>
+            <div class="top-bar-right">
+                <button class="reset-btn" onclick="resetProgress()">Reiniciar progreso</button>
+            </div>
+        </header>
+
+        <div class="content" id="contentArea">
+            <!-- Content injected by JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================
+// STATE
+// ============================================
+const STORAGE_KEY = 'curso_excel_progress';
+let state = {
+    current: 'welcome',
+    completed: [],
+    quizPassed: []
+};
+
+function loadState() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            state.completed = parsed.completed || [];
+            state.quizPassed = parsed.quizPassed || [];
+        }
+    } catch(e) {}
+}
+
+function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed,
+        quizPassed: state.quizPassed
+    }));
+}
+
+function resetProgress() {
+    if (confirm('Se borrara todo tu progreso. Continuar?')) {
+        state.completed = [];
+        state.quizPassed = [];
+        saveState();
+        updateUI();
+        navigateTo('welcome');
+    }
+}
+
+// ============================================
+// MODULE DATA
+// ============================================
+const modules = {
+    1: {
+        tag: 'Modulo 1',
+        title: 'Conociendo Excel',
+        desc: 'Aprende que es Excel, como moverte por la pantalla, y escribe tus primeros datos.',
+        file: 'Modulo_01_Conociendo_Excel.xlsx',
+        sections: [
+            {
+                title: 'Que es Excel?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Excel es un programa de <strong>hojas de calculo</strong>. Sirve para organizar datos en filas y columnas, hacer calculos automaticos, y crear tablas y graficos. Es la herramienta mas usada en oficinas de todo el mundo.</p>
+                    <p class="lesson-text">Piensa en Excel como una hoja de papel cuadriculado digital, pero con superpoderes: puede sumar, restar, buscar datos, y hacer graficos por ti.</p>
+                `
+            },
+            {
+                title: 'Las partes de la pantalla',
+                icon: '2',
+                content: `
+                    <p class="lesson-text">Cuando abres Excel, ves estas areas principales:</p>
+                    <ul class="lesson-list">
+                        <li><strong>Barra de titulo</strong> — Arriba del todo. Muestra el nombre del archivo.</li>
+                        <li><strong>Cinta de opciones</strong> — Las pestanas Inicio, Insertar, Datos, etc. con todos los botones de herramientas.</li>
+                        <li><strong>Barra de formulas</strong> — Muestra el contenido de la celda seleccionada. Aqui ves si hay texto, un numero, o una formula.</li>
+                        <li><strong>Area de trabajo</strong> — La cuadricula grande donde escribes tus datos (las celdas).</li>
+                        <li><strong>Hojas</strong> — Abajo del todo, las pestanas "Hoja1", "Hoja2", etc. Un archivo puede tener varias hojas.</li>
+                    </ul>
+                `
+            },
+            {
+                title: 'Que es una celda?',
+                icon: '3',
+                content: `
+                    <p class="lesson-text">Cada rectangulo de la cuadricula es una <strong>celda</strong>. Cada celda tiene una direccion unica formada por su <strong>columna</strong> (letra) y su <strong>fila</strong> (numero).</p>
+                    <div class="example-block">
+                        <div class="label">Ejemplo</div>
+                        La celda <strong>B3</strong> esta en la columna B, fila 3.<br>
+                        La celda <strong>A1</strong> siempre es la primera (esquina superior izquierda).
+                    </div>
+                `
+            },
+            {
+                title: 'Como escribir en una celda',
+                icon: '4',
+                content: `
+                    <p class="lesson-text">Es muy sencillo:</p>
+                    <ul class="lesson-list">
+                        <li>Haz <strong>clic</strong> en la celda donde quieres escribir.</li>
+                        <li>Escribe tu texto o numero.</li>
+                        <li>Presiona <kbd>Enter</kbd> para confirmar y bajar a la siguiente celda.</li>
+                    </ul>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Si te equivocas, presiona <kbd>Esc</kbd> antes de dar Enter para cancelar. O usa <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacer.</span>
+                    </div>
+                `
+            },
+            {
+                title: 'Tipos de datos',
+                icon: '5',
+                content: `
+                    <p class="lesson-text">Excel reconoce automaticamente que tipo de dato escribes:</p>
+                    <ul class="lesson-list">
+                        <li><strong>Texto</strong> — Se alinea a la izquierda (ej: "Toallas", "Juan")</li>
+                        <li><strong>Numeros</strong> — Se alinean a la derecha (ej: 150, 25.50)</li>
+                        <li><strong>Fechas</strong> — Se alinean a la derecha (ej: 01/04/2026)</li>
+                    </ul>
+                    <p class="lesson-text">Fijate en la alineacion: si escribes "100" y queda a la derecha, Excel lo entendio como numero. Si queda a la izquierda, lo interpreto como texto.</p>
+                `
+            },
+            {
+                title: 'Seleccionar y navegar',
+                icon: '6',
+                content: `
+                    <p class="lesson-text">Para seleccionar varias celdas (un <strong>rango</strong>):</p>
+                    <ul class="lesson-list">
+                        <li>Haz clic en la primera celda, manten presionado el mouse y arrastra.</li>
+                        <li>O haz clic en la primera, manten <kbd>Shift</kbd> y haz clic en la ultima.</li>
+                    </ul>
+                    <p class="lesson-text"><strong>Atajos de navegacion basicos:</strong></p>
+                    <div class="shortcut-grid">
+                        <div class="shortcut-item"><kbd>Flechas</kbd><span>Mover una celda</span></div>
+                        <div class="shortcut-item"><kbd>Tab</kbd><span>Mover a la derecha</span></div>
+                        <div class="shortcut-item"><kbd>Enter</kbd><span>Mover hacia abajo</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Inicio</kbd><span>Ir a celda A1</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Fin</kbd><span>Ir al ultimo dato</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+S</kbd><span>Guardar el archivo</span></div>
+                    </div>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Acostumbrate a presionar <kbd>Ctrl</kbd>+<kbd>S</kbd> cada pocos minutos. Es el habito mas importante que puedes aprender.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'Como se llama la celda que esta en la columna C, fila 5?',
+                options: ['5C', 'C5', 'Celda 35', 'Fila 5 Columna C'],
+                answer: 1
+            },
+            {
+                q: 'Cual es el atajo de teclado para GUARDAR un archivo?',
+                options: ['Ctrl+G', 'Ctrl+S', 'Ctrl+Z', 'Alt+F4'],
+                answer: 1
+            },
+            {
+                q: 'Si escribes "Toallas" en una celda, hacia donde se alinea?',
+                options: ['A la derecha', 'Al centro', 'A la izquierda', 'No se alinea'],
+                answer: 2
+            }
+        ]
+    },
+    2: {
+        tag: 'Modulo 2',
+        title: 'Formato de celdas',
+        desc: 'Aprende a darle presentacion profesional a tus datos con formatos, colores y bordes.',
+        file: 'Modulo_02_Formato_de_Celdas.xlsx',
+        sections: [
+            {
+                title: 'Por que importa el formato?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Los datos sin formato son dificiles de leer. Una tabla con buen formato se ve <strong>profesional</strong> y es mas facil de entender. Darle formato <strong>NO cambia los datos</strong>, solo como se ven.</p>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <tr><th>Producto</th><th>Departamento</th><th>Cantidad</th><th>Precio</th></tr>
+                            <tr><td>Toallas de bano</td><td>Habitaciones</td><td>500</td><td>$12.50</td></tr>
+                            <tr><td>Sabanas king</td><td>Habitaciones</td><td>300</td><td>$45.00</td></tr>
+                            <tr><td>Jabon liquido</td><td>Limpieza</td><td>200</td><td>$8.75</td></tr>
+                        </table>
+                    </div>
+                    <p class="lesson-text">La tabla de arriba tiene formato. Sin el, seria solo texto plano sin colores ni bordes.</p>
+                `
+            },
+            {
+                title: 'Negrita, Cursiva y Subrayado',
+                icon: '2',
+                content: `
+                    <p class="lesson-text">Selecciona la celda o rango, luego usa estos atajos:</p>
+                    <div class="shortcut-grid">
+                        <div class="shortcut-item"><kbd>Ctrl+B</kbd><span>Negrita (Bold)</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+I</kbd><span>Cursiva (Italic)</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+U</kbd><span>Subrayado (Underline)</span></div>
+                    </div>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Estos mismos atajos funcionan en Word, correo, y casi cualquier programa.</span>
+                    </div>
+                `
+            },
+            {
+                title: 'Colores y bordes',
+                icon: '3',
+                content: `
+                    <p class="lesson-text">En la pestana <strong>Inicio</strong> busca estos iconos:</p>
+                    <ul class="lesson-list">
+                        <li><strong>Balde de pintura</strong> (Color de relleno) — cambia el fondo de la celda.</li>
+                        <li><strong>Letra A con color</strong> (Color de fuente) — cambia el color del texto.</li>
+                    </ul>
+                    <p class="lesson-text">Haz clic en la flechita al lado del icono para elegir el color.</p>
+                    <p class="lesson-text"><strong>Bordes:</strong></p>
+                    <ul class="lesson-list">
+                        <li>Selecciona el rango de celdas.</li>
+                        <li>En Inicio, busca el icono de bordes (un cuadro con lineas).</li>
+                        <li>Elige <strong>"Todos los bordes"</strong> para que cada celda tenga linea.</li>
+                    </ul>
+                `
+            },
+            {
+                title: 'Formato de numeros',
+                icon: '4',
+                content: `
+                    <p class="lesson-text">Puedes cambiar como se <strong>muestran</strong> los numeros sin cambiar su valor:</p>
+                    <ul class="lesson-list">
+                        <li><strong>Moneda:</strong> $1,250.00 (para precios)</li>
+                        <li><strong>Porcentaje:</strong> 85% (para tasas)</li>
+                        <li><strong>Numero con decimales:</strong> 3.50</li>
+                    </ul>
+                    <p class="lesson-text">Como hacerlo:</p>
+                    <ul class="lesson-list">
+                        <li>Selecciona las celdas con numeros.</li>
+                        <li>Clic derecho > <strong>"Formato de celdas"</strong> > pestana "Numero".</li>
+                        <li>Elige la categoria (Moneda, Porcentaje, etc.).</li>
+                    </ul>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>En la pestana Inicio hay botones rapidos: <kbd>$</kbd> para moneda, <kbd>%</kbd> para porcentaje. Tambien puedes usar <kbd>Ctrl</kbd>+<kbd>1</kbd> para abrir "Formato de celdas" rapido.</span>
+                    </div>
+                `
+            },
+            {
+                title: 'Alineacion y ancho de columnas',
+                icon: '5',
+                content: `
+                    <p class="lesson-text">En <strong>Inicio</strong> busca los botones de alineacion: izquierda, centro, derecha.</p>
+                    <p class="lesson-text">Lo normal es: textos a la izquierda, numeros a la derecha, encabezados centrados.</p>
+                    <p class="lesson-text"><strong>Ajustar ancho de columnas:</strong></p>
+                    <ul class="lesson-list">
+                        <li>Coloca el mouse en el <strong>borde entre dos letras de columna</strong> (arriba).</li>
+                        <li><strong>Doble clic:</strong> autoajusta al contenido mas largo.</li>
+                        <li><strong>Arrastrar:</strong> ajusta manualmente al ancho que quieras.</li>
+                    </ul>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Selecciona todas las columnas con <kbd>Ctrl</kbd>+<kbd>A</kbd> y luego doble clic en el borde de cualquier columna para autoajustar TODAS de golpe.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'Cual es el atajo para poner NEGRITA?',
+                options: ['Ctrl+N', 'Ctrl+B', 'Ctrl+G', 'Alt+N'],
+                answer: 1
+            },
+            {
+                q: 'Si quieres que un precio se vea como $45.00, que formato aplicas?',
+                options: ['Texto', 'Porcentaje', 'Moneda', 'General'],
+                answer: 2
+            }
+        ]
+    },
+    3: {
+        tag: 'Modulo 3',
+        title: 'Formulas basicas',
+        desc: 'Aprende a hacer que Excel calcule por ti: sumar, promediar, contar y mas.',
+        file: 'Modulo_03_Formulas_Basicas.xlsx',
+        sections: [
+            {
+                title: 'Que es una formula?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Una formula es una instruccion que le das a Excel para que <strong>calcule algo por ti</strong>. Toda formula empieza con el signo <kbd>=</kbd> (igual).</p>
+                    <div class="example-block">
+                        <div class="label">Ejemplo</div>
+                        Si en la celda A1 tienes <strong>10</strong> y en B1 tienes <strong>5</strong>:<br><br>
+                        En C1 escribe: <strong>=A1+B1</strong> y presiona Enter.<br>
+                        Resultado: C1 mostrara <strong>15</strong>.<br><br>
+                        Si cambias el 10 por 20, C1 se actualiza AUTOMATICAMENTE a 25.
+                    </div>
+                `
+            },
+            {
+                title: 'Operaciones basicas',
+                icon: '2',
+                content: `
+                    <div class="shortcut-grid">
+                        <div class="shortcut-item"><kbd>=A1+B1</kbd><span>Suma</span></div>
+                        <div class="shortcut-item"><kbd>=A1-B1</kbd><span>Resta</span></div>
+                        <div class="shortcut-item"><kbd>=A1*B1</kbd><span>Multiplicacion</span></div>
+                        <div class="shortcut-item"><kbd>=A1/B1</kbd><span>Division</span></div>
+                    </div>
+                    <div class="warning-block">
+                        <div class="warn-icon">!</div>
+                        <span>Para multiplicar se usa el asterisco <kbd>*</kbd>, NO la letra "x".</span>
+                    </div>
+                `
+            },
+            {
+                title: 'Funciones: formulas ya hechas',
+                icon: '3',
+                content: `
+                    <p class="lesson-text">Excel tiene funciones listas para tareas comunes:</p>
+                    <div class="formula-block">
+                        =SUMA(C2:C16)
+                        <small>Suma todos los valores de C2 hasta C16</small>
+                    </div>
+                    <div class="formula-block">
+                        =PROMEDIO(D2:D16)
+                        <small>Calcula el promedio de D2 a D16</small>
+                    </div>
+                    <div class="formula-block">
+                        =CONTAR(C2:C16)
+                        <small>Cuenta cuantas celdas tienen numeros</small>
+                    </div>
+                    <div class="formula-block">
+                        =CONTARA(A2:A16)
+                        <small>Cuenta celdas NO vacias (texto o numeros)</small>
+                    </div>
+                    <div class="formula-block">
+                        =MAX(C2:C16) &nbsp;&nbsp;&nbsp; =MIN(C2:C16)
+                        <small>El numero mas grande / mas pequeno del rango</small>
+                    </div>
+                `
+            },
+            {
+                title: 'Copiar una formula hacia abajo',
+                icon: '4',
+                content: `
+                    <p class="lesson-text">Si escribes una formula y necesitas aplicarla a muchas filas:</p>
+                    <ul class="lesson-list">
+                        <li>Selecciona la celda con la formula.</li>
+                        <li>Coloca el mouse en la <strong>esquina inferior derecha</strong> de la celda (aparece un <strong>+</strong> pequeno).</li>
+                        <li>Arrastra hacia abajo. Excel ajusta las referencias automaticamente.</li>
+                    </ul>
+                    <div class="example-block">
+                        <div class="label">Ejemplo</div>
+                        Si en E2 tienes <strong>=C2*D2</strong>, al copiar a E3 se convierte en <strong>=C3*D3</strong>
+                    </div>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Si ves <strong>#####</strong> en una celda, no es un error. Solo significa que la columna es muy angosta. Haz la columna mas ancha.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'Todas las formulas en Excel empiezan con:',
+                options: ['El signo +', 'La palabra FORMULA', 'El signo = (igual)', 'Un parentesis'],
+                answer: 2
+            },
+            {
+                q: 'Que funcion usas para sumar un rango de celdas?',
+                options: ['=TOTAL()', '=SUMAR()', '=SUMA()', '=AGREGAR()'],
+                answer: 2
+            },
+            {
+                q: 'Si ves ##### en una celda, que significa?',
+                options: ['Hay un error en la formula', 'La celda esta protegida', 'La columna es muy angosta', 'El dato fue borrado'],
+                answer: 2
+            }
+        ]
+    },
+    4: {
+        tag: 'Modulo 4',
+        title: 'Ordenar datos',
+        desc: 'Aprende a reorganizar tus tablas para encontrar informacion rapidamente.',
+        file: 'Modulo_04_Ordenar_Datos.xlsx',
+        sections: [
+            {
+                title: 'Para que ordenar?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Ordenar te permite <strong>reorganizar los datos</strong> para encontrar informacion mas rapido. Por ejemplo: ver los productos en orden alfabetico, o del mas caro al mas barato.</p>
+                `
+            },
+            {
+                title: 'Ordenar por una columna',
+                icon: '2',
+                content: `
+                    <p class="lesson-text">El metodo mas sencillo:</p>
+                    <ul class="lesson-list">
+                        <li>Haz clic en <strong>cualquier celda</strong> dentro de la tabla (no necesitas seleccionar todo).</li>
+                        <li>Ve a la pestana <strong>Datos</strong> en la cinta de opciones.</li>
+                        <li>Haz clic en <strong>"Ordenar de A a Z"</strong> (la A arriba) o <strong>"Ordenar de Z a A"</strong> (la Z arriba).</li>
+                    </ul>
+                    <p class="lesson-text">Excel ordena toda la tabla usando la columna donde tenias el cursor.</p>
+                `
+            },
+            {
+                title: 'Ordenar con dos o mas criterios',
+                icon: '3',
+                content: `
+                    <p class="lesson-text">A veces necesitas ordenar por un criterio <strong>y luego por otro</strong>:</p>
+                    <div class="example-block">
+                        <div class="label">Ejemplo</div>
+                        Ordenar por <strong>Departamento</strong> (A a Z), y dentro de cada departamento por <strong>Precio</strong> (mayor a menor).
+                    </div>
+                    <p class="lesson-text">Como hacerlo:</p>
+                    <ul class="lesson-list">
+                        <li>Haz clic en cualquier celda de la tabla.</li>
+                        <li>Ve a <strong>Datos</strong> > boton <strong>"Ordenar"</strong> (el que tiene AZ con una flecha).</li>
+                        <li>En "Ordenar por", elige la primera columna (ej: Departamento).</li>
+                        <li>Haz clic en <strong>"Agregar nivel"</strong>.</li>
+                        <li>En "Luego por", elige la segunda columna (ej: Precio) y el orden deseado.</li>
+                        <li>Haz clic en Aceptar.</li>
+                    </ul>
+                `
+            },
+            {
+                title: 'Cuidado al ordenar',
+                icon: '!',
+                content: `
+                    <div class="warning-block">
+                        <div class="warn-icon">!</div>
+                        <span><strong>Nunca selecciones solo una columna y ordenes.</strong> Excel puede mover esa columna pero dejar las demas quietas, desordenando tus datos. Lo mas seguro: haz clic en UNA celda dentro de la tabla y Excel detecta el rango automaticamente.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'En que pestana de Excel encuentras el boton "Ordenar"?',
+                options: ['Inicio', 'Insertar', 'Datos', 'Vista'],
+                answer: 2
+            },
+            {
+                q: 'Si necesitas ordenar por Departamento y luego por Precio, cuantos niveles configuras?',
+                options: ['1', '2', '3', 'No se puede'],
+                answer: 1
+            }
+        ]
+    },
+    5: {
+        tag: 'Modulo 5',
+        title: 'Filtrar datos',
+        desc: 'Aprende a mostrar solo los datos que necesitas usando autofiltro.',
+        file: 'Modulo_05_Filtrar_Datos.xlsx',
+        sections: [
+            {
+                title: 'Que es filtrar?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Filtrar es <strong>ocultar temporalmente</strong> las filas que no te interesan, para ver solo lo que necesitas. Los datos siguen ahi, solo que no se muestran.</p>
+                    <p class="lesson-text">Es como un colador: deja pasar solo lo que quieres ver.</p>
+                `
+            },
+            {
+                title: 'Activar el filtro',
+                icon: '2',
+                content: `
+                    <ul class="lesson-list">
+                        <li>Haz clic en cualquier celda de la tabla.</li>
+                        <li>Ve a <strong>Datos</strong> > clic en <strong>"Filtro"</strong>.</li>
+                        <li>Atajo rapido: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></li>
+                    </ul>
+                    <p class="lesson-text">Aparecen <strong>flechitas</strong> en cada encabezado de columna. Esas flechas son los controles del filtro.</p>
+                `
+            },
+            {
+                title: 'Usar el filtro',
+                icon: '3',
+                content: `
+                    <ul class="lesson-list">
+                        <li>Haz clic en la <strong>flechita</strong> del encabezado que quieres filtrar.</li>
+                        <li>Aparece una lista con todos los valores de esa columna.</li>
+                        <li>Desmarca <strong>"Seleccionar todo"</strong>.</li>
+                        <li>Marca solo los valores que quieres ver.</li>
+                        <li>Clic en Aceptar.</li>
+                    </ul>
+                    <div class="example-block">
+                        <div class="label">Ejemplo</div>
+                        Filtrar "Departamento" para ver solo <strong>"Limpieza"</strong>: haz clic en la flecha de Departamento, desmarca todo, marca solo "Limpieza", Aceptar.
+                    </div>
+                `
+            },
+            {
+                title: 'Identificar y quitar filtros',
+                icon: '4',
+                content: `
+                    <p class="lesson-text">Cuando hay un filtro activo notas dos cosas:</p>
+                    <ul class="lesson-list">
+                        <li>La flechita del encabezado cambia a un <strong>icono de embudo</strong>.</li>
+                        <li>Los numeros de fila se muestran en <strong>azul</strong> (no en negro).</li>
+                    </ul>
+                    <p class="lesson-text"><strong>Para quitar un filtro:</strong></p>
+                    <ul class="lesson-list">
+                        <li>De una columna: clic en la flechita > "Borrar filtro de [nombre]".</li>
+                        <li>Todos los filtros: Datos > "Borrar" (icono del embudo con una X).</li>
+                    </ul>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Mira la barra de estado (abajo a la izquierda de Excel). Dice cuantos registros se muestran, ej: "4 de 15 registros encontrados".</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'Cual es el atajo para activar los filtros?',
+                options: ['Ctrl+F', 'Ctrl+Shift+L', 'Alt+F', 'Ctrl+L'],
+                answer: 1
+            },
+            {
+                q: 'Cuando filtras datos, las filas ocultas se borran?',
+                options: ['Si, se eliminan', 'No, solo se ocultan temporalmente', 'Se mueven a otra hoja', 'Depende del filtro'],
+                answer: 1
+            }
+        ]
+    },
+    6: {
+        tag: 'Modulo 6',
+        title: 'Graficos',
+        desc: 'Convierte tus numeros en graficos visuales que cualquiera puede entender.',
+        file: 'Modulo_06_Graficos.xlsx',
+        sections: [
+            {
+                title: 'Para que sirve un grafico?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Un grafico convierte numeros en una <strong>imagen visual</strong>. Es mucho mas facil ver tendencias y comparaciones en un grafico que leyendo una tabla de numeros.</p>
+                `
+            },
+            {
+                title: 'Tipos de graficos basicos',
+                icon: '2',
+                content: `
+                    <ul class="lesson-list">
+                        <li><strong>Barras / Columnas</strong> — Para <strong>comparar</strong> cantidades entre categorias. Ej: cantidad de productos por departamento.</li>
+                        <li><strong>Circular (Pie)</strong> — Para mostrar <strong>proporciones</strong> de un total. Ej: que porcentaje del inventario tiene cada departamento.</li>
+                        <li><strong>Lineas</strong> — Para mostrar <strong>tendencias</strong> en el tiempo. Ej: ventas de cada mes.</li>
+                    </ul>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Regla rapida: si comparas categorias, usa barras. Si muestras partes de un todo, usa circular. Si muestras cambios en el tiempo, usa lineas.</span>
+                    </div>
+                `
+            },
+            {
+                title: 'Como crear un grafico',
+                icon: '3',
+                content: `
+                    <ul class="lesson-list">
+                        <li>Selecciona los datos que quieres graficar (<strong>incluyendo los encabezados</strong>).</li>
+                        <li>Ve a <strong>Insertar</strong> > seccion <strong>Graficos</strong>.</li>
+                        <li>Elige el tipo de grafico.</li>
+                        <li>Excel crea el grafico automaticamente.</li>
+                    </ul>
+                `
+            },
+            {
+                title: 'Personalizar el grafico',
+                icon: '4',
+                content: `
+                    <p class="lesson-text">Haz clic en el grafico para seleccionarlo. Aparecen tres botones al lado:</p>
+                    <ul class="lesson-list">
+                        <li><strong>+ (Elementos)</strong> — Agregar/quitar titulo, leyenda, etiquetas de datos.</li>
+                        <li><strong>Pincel (Estilo)</strong> — Cambiar colores y diseno.</li>
+                        <li><strong>Embudo (Filtro)</strong> — Elegir que datos mostrar.</li>
+                    </ul>
+                    <p class="lesson-text">Para cambiar el titulo: haz clic directamente sobre el texto y escribe. Para mover: arrastra. Para redimensionar: arrastra las esquinas.</p>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Un buen grafico tiene titulo descriptivo y es facil de leer. Menos es mas — no sobrecargues con elementos.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'Que tipo de grafico usas para comparar cantidades entre categorias?',
+                options: ['Circular', 'Lineas', 'Barras / Columnas', 'Dispersion'],
+                answer: 2
+            },
+            {
+                q: 'Antes de insertar un grafico, debes seleccionar:',
+                options: ['Solo los numeros', 'Los datos con sus encabezados', 'Toda la hoja', 'Nada, Excel lo detecta solo'],
+                answer: 1
+            }
+        ]
+    },
+    7: {
+        tag: 'Modulo 7',
+        title: 'BUSCARV',
+        desc: 'Aprende la formula mas poderosa de Excel: buscar datos entre tablas automaticamente.',
+        file: 'Modulo_07_BUSCARV.xlsx',
+        sections: [
+            {
+                title: 'Para que sirve BUSCARV?',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Imagina que tienes un <strong>catalogo</strong> con 500 productos y sus precios en una hoja, y en otra hoja tienes un <strong>pedido</strong> con 10 productos. Necesitas traer los precios.</p>
+                    <p class="lesson-text">En vez de buscar uno por uno manualmente, <strong>BUSCARV lo hace automaticamente</strong>.</p>
+                `
+            },
+            {
+                title: 'Como funciona',
+                icon: '2',
+                content: `
+                    <p class="lesson-text">BUSCARV busca un valor en la <strong>primera columna</strong> de una tabla, y te trae un dato de <strong>otra columna</strong> de esa misma fila.</p>
+                    <div class="formula-block">
+                        =BUSCARV( valor_buscado, tabla, numero_columna, FALSO )
+                    </div>
+                    <p class="lesson-text">Tiene 4 partes:</p>
+                    <ul class="lesson-list">
+                        <li><strong>valor_buscado</strong> — La celda con el dato que quieres buscar (ej: A2)</li>
+                        <li><strong>tabla</strong> — El rango donde va a buscar (ej: Catalogo!A:D)</li>
+                        <li><strong>numero_columna</strong> — Que columna quieres que traiga (1=primera, 2=segunda, etc.)</li>
+                        <li><strong>FALSO</strong> — Siempre escribe FALSO (significa busqueda exacta)</li>
+                    </ul>
+                `
+            },
+            {
+                title: 'Ejemplo paso a paso',
+                icon: '3',
+                content: `
+                    <p class="lesson-text">Tienes un Catalogo con estas columnas:</p>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <tr><th>Col A: Producto</th><th>Col B: Depto</th><th>Col C: Cantidad</th><th>Col D: Precio</th></tr>
+                            <tr><td>Toallas de bano</td><td>Habitaciones</td><td>500</td><td>$12.50</td></tr>
+                            <tr><td>Sabanas king</td><td>Habitaciones</td><td>300</td><td>$45.00</td></tr>
+                        </table>
+                    </div>
+                    <p class="lesson-text">En tu hoja de Pedido tienes "Toallas de bano" en A2 y necesitas el precio:</p>
+                    <div class="formula-block">
+                        =BUSCARV(A2, Catalogo!A:D, 4, FALSO)
+                        <small>Busca "Toallas de bano" en la col A del Catalogo y trae la col 4 (Precio) = $12.50</small>
+                    </div>
+                `
+            },
+            {
+                title: 'Errores comunes',
+                icon: '!',
+                content: `
+                    <ul class="lesson-list">
+                        <li><strong>#N/A</strong> — El valor NO se encontro. Revisa que el nombre este escrito exactamente igual (mayusculas, espacios, tildes).</li>
+                        <li><strong>#REF!</strong> — El numero de columna es mayor que las columnas de la tabla.</li>
+                    </ul>
+                    <div class="warning-block">
+                        <div class="warn-icon">!</div>
+                        <span>SIEMPRE usa <strong>FALSO</strong> como cuarto parametro. Si pones VERDADERO o lo omites, puede dar resultados incorrectos.</span>
+                    </div>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>BUSCARV solo busca en la PRIMERA columna de la tabla. El dato buscado debe estar ahi.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'Que valor SIEMPRE debes poner como cuarto parametro de BUSCARV?',
+                options: ['VERDADERO', 'FALSO', '0', '1'],
+                answer: 1
+            },
+            {
+                q: 'Si BUSCARV muestra #N/A, que significa?',
+                options: ['La formula esta mal escrita', 'No encontro el valor buscado', 'La celda esta vacia', 'Falta una columna'],
+                answer: 1
+            },
+            {
+                q: 'En =BUSCARV(A2, Catalogo!A:D, 3, FALSO), el numero 3 significa:',
+                options: ['Buscar en la fila 3', 'Traer el dato de la columna 3', 'Buscar 3 veces', 'Empezar en la celda A3'],
+                answer: 1
+            }
+        ]
+    },
+    8: {
+        tag: 'Modulo 8',
+        title: 'Productividad',
+        desc: 'Trucos y atajos que hacen la diferencia en el dia a dia con Excel.',
+        file: 'Modulo_08_Productividad.xlsx',
+        sections: [
+            {
+                title: 'Inmovilizar paneles',
+                icon: '1',
+                content: `
+                    <p class="lesson-text">Cuando tienes una tabla larga y bajas, los encabezados desaparecen. <strong>Inmovilizar paneles</strong> fija una fila para que siempre se vea.</p>
+                    <ul class="lesson-list">
+                        <li>Haz clic en la celda <strong>debajo</strong> de la fila que quieres fijar (ej: A2 para fijar fila 1).</li>
+                        <li>Ve a <strong>Vista</strong> > <strong>Inmovilizar paneles</strong> > <strong>"Inmovilizar fila superior"</strong>.</li>
+                        <li>Ahora baja — la fila 1 se queda fija.</li>
+                    </ul>
+                    <p class="lesson-text">Para quitar: Vista > Inmovilizar paneles > "Movilizar paneles".</p>
+                `
+            },
+            {
+                title: 'Atajos de teclado esenciales',
+                icon: '2',
+                content: `
+                    <p class="lesson-text">Estos atajos te ahorran MUCHO tiempo. Aprenderlos de memoria vale la pena:</p>
+                    <div class="shortcut-grid">
+                        <div class="shortcut-item"><kbd>Ctrl+S</kbd><span>Guardar</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Z</kbd><span>Deshacer</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Y</kbd><span>Rehacer</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+C</kbd><span>Copiar</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+V</kbd><span>Pegar</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+X</kbd><span>Cortar</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+B</kbd><span>Negrita</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Inicio</kbd><span>Ir a celda A1</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Fin</kbd><span>Ir al ultimo dato</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Flecha</kbd><span>Saltar al extremo</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Shift+L</kbd><span>Activar filtros</span></div>
+                        <div class="shortcut-item"><kbd>F2</kbd><span>Editar celda</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+1</kbd><span>Formato de celdas</span></div>
+                        <div class="shortcut-item"><kbd>Ctrl+Shift+V</kbd><span>Pegado especial</span></div>
+                    </div>
+                `
+            },
+            {
+                title: 'Configurar pagina para imprimir',
+                icon: '3',
+                content: `
+                    <p class="lesson-text">Antes de imprimir, revisa como se ve:</p>
+                    <ul class="lesson-list">
+                        <li><kbd>Ctrl</kbd>+<kbd>P</kbd> para ver la vista previa.</li>
+                        <li>Si la tabla no cabe: <strong>Disposicion de pagina</strong> > Orientacion > <strong>Horizontal</strong>.</li>
+                        <li>Para forzar que quepa: Ajustar > "Ajustar hoja en una pagina".</li>
+                    </ul>
+                `
+            },
+            {
+                title: 'Pegado especial',
+                icon: '4',
+                content: `
+                    <p class="lesson-text"><kbd>Ctrl</kbd>+<kbd>V</kbd> pega todo (formato, formulas, etc). A veces solo quieres pegar los <strong>valores</strong>:</p>
+                    <ul class="lesson-list">
+                        <li>Copia normalmente (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</li>
+                        <li>En vez de Ctrl+V, usa: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></li>
+                        <li>Elige <strong>"Valores"</strong> para pegar solo los numeros, sin formulas ni formato.</li>
+                    </ul>
+                    <div class="tip-block">
+                        <div class="tip-icon">i</div>
+                        <span>Pegado especial es muy util cuando copias datos de internet o de otro archivo y no quieres traerte el formato.</span>
+                    </div>
+                `
+            }
+        ],
+        quiz: [
+            {
+                q: 'En que menu de Excel se encuentra "Inmovilizar paneles"?',
+                options: ['Inicio', 'Datos', 'Insertar', 'Vista'],
+                answer: 3
+            },
+            {
+                q: 'Que atajo usas para pegar solo valores (sin formato ni formulas)?',
+                options: ['Ctrl+V', 'Ctrl+Shift+V', 'Ctrl+Alt+V', 'Alt+V'],
+                answer: 1
+            }
+        ]
+    }
+};
+
+// ============================================
+// RENDER FUNCTIONS
+// ============================================
+
+function renderWelcome() {
+    return `
+        <div class="welcome">
+            <div class="welcome-icon">
+                <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm2 2h4v2H7V7zm0 4h10v2H7v-2zm0 4h10v2H7v-2zm6-8h4v2h-4V7z"/></svg>
+            </div>
+            <h1>Curso de Excel — Nivel Basico</h1>
+            <p>Aprende Excel desde cero, a tu propio ritmo. Cada modulo tiene una leccion interactiva y un ejercicio de practica para que demuestres lo aprendido.</p>
+            <div class="welcome-steps">
+                <div class="welcome-step">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Lee la leccion completa</div>
+                </div>
+                <div class="welcome-step">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Responde el quiz de verificacion</div>
+                </div>
+                <div class="welcome-step">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Descarga y completa la practica</div>
+                </div>
+                <div class="welcome-step">
+                    <div class="step-num">4</div>
+                    <div class="step-text">Envia el archivo para evaluacion</div>
+                </div>
+            </div>
+            <button class="btn-start" onclick="navigateTo(1)">Comenzar el curso</button>
+        </div>
+    `;
+}
+
+function renderModule(id) {
+    const mod = modules[id];
+    if (!mod) return '<p>Modulo no encontrado.</p>';
+
+    const quizPassed = state.quizPassed.includes(id);
+    const isCompleted = state.completed.includes(id);
+
+    let html = `
+        <div class="module-header">
+            <div class="module-tag">${mod.tag}</div>
+            <h1 class="module-main-title">${mod.title}</h1>
+            <p class="module-desc">${mod.desc}</p>
+        </div>
+    `;
+
+    // Sections
+    mod.sections.forEach((sec, i) => {
+        html += `
+            <div class="lesson-section" style="animation-delay: ${i * 0.05}s">
+                <h2 class="section-title">
+                    <span class="icon">${sec.icon}</span>
+                    ${sec.title}
+                </h2>
+                ${sec.content}
+            </div>
+        `;
+    });
+
+    // Quiz
+    if (mod.quiz && mod.quiz.length) {
+        html += `
+            <div class="quiz-section" id="quizSection">
+                <div class="quiz-title">Verificacion de conocimientos</div>
+                <div class="quiz-subtitle">Responde correctamente para desbloquear la descarga del ejercicio de practica.</div>
+        `;
+
+        mod.quiz.forEach((q, qi) => {
+            html += `
+                <div class="quiz-question" data-qi="${qi}">
+                    <p>${qi + 1}. ${q.q}</p>
+                    <div class="quiz-options">
+            `;
+            q.options.forEach((opt, oi) => {
+                const cls = quizPassed ? (oi === q.answer ? 'correct' : '') : '';
+                html += `
+                    <div class="quiz-option ${cls}" data-qi="${qi}" data-oi="${oi}" onclick="${quizPassed ? '' : `selectOption(${qi}, ${oi})`}">
+                        <div class="quiz-radio"></div>
+                        <span>${opt}</span>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+        });
+
+        if (quizPassed) {
+            html += `<div class="quiz-result pass">Todas las respuestas son correctas. Puedes descargar el ejercicio de practica.</div>`;
+        } else {
+            html += `
+                <button class="quiz-check-btn" id="quizCheckBtn" onclick="checkQuiz(${id})" disabled>Verificar respuestas</button>
+                <div class="quiz-result" id="quizResult"></div>
+            `;
+        }
+
+        html += `</div>`;
+    }
+
+    // Actions
+    html += `<div class="module-actions">`;
+
+    // Download button (conditionally enabled)
+    const canDownload = quizPassed || !mod.quiz || mod.quiz.length === 0;
+    html += `
+        <div class="action-row">
+            <a href="${mod.file}" download class="btn btn-primary ${canDownload ? '' : 'disabled-link'}" id="downloadBtn" ${canDownload ? '' : 'onclick="event.preventDefault(); alert(\'Responde el quiz primero para desbloquear la descarga.\')"'}>
+                <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 4v-2h14v2H5z"/></svg>
+                Descargar ejercicio de practica
+            </a>
+            <button class="btn ${isCompleted ? 'btn-complete done' : 'btn-complete'}" onclick="${isCompleted ? '' : `completeModule(${id})`}" id="completeBtn">
+                ${isCompleted ? 'Modulo completado' : 'Marcar como completado'}
+            </button>
+        </div>
+    `;
+
+    // Navigation
+    const prev = id > 1 ? id - 1 : null;
+    const next = id < 8 ? id + 1 : null;
+    html += `<div class="nav-row">`;
+    html += prev
+        ? `<button class="btn btn-outline" onclick="navigateTo(${prev})"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M8 4l8 8-8 8"/></svg> Modulo anterior</button>`
+        : `<div></div>`;
+    html += next
+        ? `<button class="btn btn-gold" onclick="navigateTo(${next})">Siguiente modulo <svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8"/></svg></button>`
+        : `<button class="btn btn-gold" onclick="navigateTo('welcome')">Volver al inicio</button>`;
+    html += `</div></div>`;
+
+    return html;
+}
+
+// ============================================
+// QUIZ LOGIC
+// ============================================
+let quizSelections = {};
+
+function selectOption(qi, oi) {
+    quizSelections[qi] = oi;
+
+    // Update visual
+    document.querySelectorAll(`.quiz-option[data-qi="${qi}"]`).forEach(el => {
+        el.classList.remove('selected');
+    });
+    document.querySelector(`.quiz-option[data-qi="${qi}"][data-oi="${oi}"]`).classList.add('selected');
+
+    // Enable check button if all answered
+    const mod = modules[state.current];
+    const allAnswered = mod.quiz.every((_, i) => quizSelections[i] !== undefined);
+    const btn = document.getElementById('quizCheckBtn');
+    if (btn) btn.disabled = !allAnswered;
+}
+
+function checkQuiz(moduleId) {
+    const mod = modules[moduleId];
+    let allCorrect = true;
+
+    mod.quiz.forEach((q, qi) => {
+        const selected = quizSelections[qi];
+        const options = document.querySelectorAll(`.quiz-option[data-qi="${qi}"]`);
+
+        options.forEach(el => {
+            const oi = parseInt(el.dataset.oi);
+            el.onclick = null;
+            el.style.cursor = 'default';
+            if (oi === q.answer) {
+                el.classList.add('correct');
+                el.classList.remove('selected');
+            } else if (oi === selected && oi !== q.answer) {
+                el.classList.add('incorrect');
+                el.classList.remove('selected');
+                allCorrect = false;
+            }
+        });
+    });
+
+    const result = document.getElementById('quizResult');
+    const checkBtn = document.getElementById('quizCheckBtn');
+
+    if (allCorrect) {
+        result.className = 'quiz-result pass';
+        result.textContent = 'Todas las respuestas son correctas. Puedes descargar el ejercicio de practica.';
+        state.quizPassed.push(moduleId);
+        saveState();
+
+        // Enable download
+        const dl = document.getElementById('downloadBtn');
+        if (dl) {
+            dl.classList.remove('disabled-link');
+            dl.onclick = null;
+        }
+
+        if (checkBtn) checkBtn.style.display = 'none';
+    } else {
+        result.className = 'quiz-result fail';
+        result.textContent = 'Algunas respuestas no son correctas. Revisa la leccion y vuelve a intentar.';
+
+        // Reset after 2 seconds
+        setTimeout(() => {
+            quizSelections = {};
+            navigateTo(moduleId);
+            // Scroll to quiz
+            setTimeout(() => {
+                const qs = document.getElementById('quizSection');
+                if (qs) qs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }, 2200);
+    }
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+function navigateTo(id) {
+    state.current = id;
+    quizSelections = {};
+
+    const content = document.getElementById('contentArea');
+    content.style.opacity = '0';
+    content.style.transform = 'translateY(12px)';
+
+    setTimeout(() => {
+        if (id === 'welcome') {
+            content.innerHTML = renderWelcome();
+            document.getElementById('breadcrumb').innerHTML = 'Curso Excel Basico';
+        } else {
+            content.innerHTML = renderModule(id);
+            const mod = modules[id];
+            document.getElementById('breadcrumb').innerHTML = `Curso Excel Basico <strong>/ ${mod.tag}: ${mod.title}</strong>`;
+        }
+
+        content.style.transition = 'opacity 0.3s, transform 0.3s';
+        content.style.opacity = '1';
+        content.style.transform = 'translateY(0)';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        updateUI();
+        closeSidebar();
+    }, 150);
+}
+
+function completeModule(id) {
+    if (!state.completed.includes(id)) {
+        state.completed.push(id);
+        saveState();
+        updateUI();
+
+        const btn = document.getElementById('completeBtn');
+        if (btn) {
+            btn.className = 'btn btn-complete done';
+            btn.textContent = 'Modulo completado';
+            btn.onclick = null;
+        }
+    }
+}
+
+// ============================================
+// UI UPDATES
+// ============================================
+function updateUI() {
+    // Progress
+    const count = state.completed.length;
+    const pct = Math.round((count / 8) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressCount').textContent = count;
+
+    // Sidebar items
+    document.querySelectorAll('.module-item').forEach(item => {
+        const mid = item.dataset.module;
+        item.classList.remove('active', 'completed');
+
+        if (mid == state.current) item.classList.add('active');
+        if (state.completed.includes(parseInt(mid))) item.classList.add('completed');
+    });
+}
+
+// ============================================
+// SIDEBAR MOBILE
+// ============================================
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('active');
+}
+
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+}
+
+// ============================================
+// INIT
+// ============================================
+loadState();
+navigateTo('welcome');
+</script>
+</body>
+</html>
